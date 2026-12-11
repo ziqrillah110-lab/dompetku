@@ -1,673 +1,377 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#0F172A" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <title>DompetKu — Manajemen Keuangan Pribadi</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'primary': '#0F172A',
-                        'on-primary': '#FFFFFF',
-                        'primary-soft': '#3F465C',
-                        'surface': '#F8FAFC',
-                        'on-surface': '#0F172A',
-                        'surface-card': '#FFFFFF',
-                        'outline-subtle': '#E0E3E5',
-                        'text-secondary': '#444749',
-                        'text-muted': '#5C5F61',
-                        'income': '#10B981',
-                        'income-container': '#BEFFDB',
-                        'on-income-container': '#005236',
-                        'income-text': '#006C49',
-                        'expense': '#EF4444',
-                        'expense-container': '#FFEDEB',
-                        'on-expense-container': '#B91A24',
-                        'expense-text': '#B91A24',
-                        'sheets-green': '#0F9D58',
-                        'sheets-container': '#C3FFD0',
-                        'on-sheets-container': '#00522B',
-                        'sheets-text': '#00522B',
-                        'category-amber-bg': '#FEF3C7',
-                        'category-blue-bg': '#DBEAFE',
-                        'category-violet-bg': '#EDE9FE',
-                    },
-                    borderRadius: {
-                        'md': '12px',
-                        'lg': '16px',
-                        'xl': '24px',
-                        'full': '9999px',
-                    },
-                    fontFamily: {
-                        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
-                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
-                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
-                        'body': ['"Instrument Sans"', 'sans-serif'],
-                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
-                    }
-                }
-            }
-        };
-    </script>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
-        rel="stylesheet" />
-    <style>
-        .material-symbols-outlined {
-            display: inline-block;
-            width: 1em;
-            height: 1em;
-            line-height: 1 !important;
-            overflow: hidden;
-            white-space: nowrap;
-            vertical-align: middle;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DompetKu — Home Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#0F172A',
+            'on-primary': '#FFFFFF',
+            'primary-soft': '#3F465C',
+            'on-primary-soft': '#FFFFFF',
+            'surface': '#F8FAFC',
+            'on-surface': '#0F172A',
+            'surface-card': '#FFFFFF',
+            'on-surface-card': '#0F172A',
+            'surface-muted': '#EFF1F3',
+            'on-surface-muted': '#444749',
+            'outline': '#C4C7C9',
+            'outline-subtle': '#E0E3E5',
+            'text-secondary': '#444749',
+            'text-muted': '#5C5F61',
+            'income': '#10B981',
+            'on-income': '#002113',
+            'income-container': '#BEFFDB',
+            'on-income-container': '#005236',
+            'income-text': '#006C49',
+            'expense': '#EF4444',
+            'on-expense': '#1C1C1C',
+            'expense-container': '#FFEDEB',
+            'on-expense-container': '#B91A24',
+            'expense-text': '#B91A24',
+            'sheets-green': '#0F9D58',
+            'on-sheets-green': '#222222',
+            'sheets-container': '#C3FFD0',
+            'on-sheets-container': '#00522B',
+            'sheets-text': '#00522B',
+            'category-amber': '#F59E0B',
+            'category-amber-bg': '#FEF3C7',
+            'category-blue': '#3B82F6',
+            'category-blue-bg': '#DBEAFE',
+            'category-violet': '#8B5CF6',
+            'category-violet-bg': '#EDE9FE',
+            'category-teal': '#14B8A6',
+            'category-teal-bg': '#CCFBF1',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '20px',
+            'section': '24px',
+            'page-margin': '20px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '220ms',
+            'surface-exit': '160ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
 </head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen">
+  <div class="max-w-md mx-auto min-h-screen bg-surface flex flex-col relative pb-24">
 
-<body class="bg-slate-200 text-on-surface font-body antialiased min-h-screen">
-    <div class="max-w-md mx-auto min-h-screen bg-surface flex flex-col relative pb-24 shadow-xl">
-
-        <!-- Top Header -->
-        <header class="px-5 pt-6 pb-4 flex items-center justify-between gap-3 bg-surface sticky top-0 z-20">
-            <div class="flex flex-col">
-                <h1 id="greetingText" class="font-headline text-xl font-bold text-on-surface">Halo, Budi</h1>
-                <input id="monthFilter" type="month" onchange="renderApp()"
-                    class="mt-1 border-none bg-transparent p-0 font-label text-sm font-semibold text-text-secondary focus:ring-0 cursor-pointer" />
-            </div>
-
-            <button id="syncBtn" type="button" onclick="syncWithSheets()"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-sheets-container text-on-sheets-container hover:opacity-90 transition">
-                <span id="syncIcon" class="material-symbols-outlined text-base text-sheets-text">sync</span>
-                <span id="syncLabel" class="font-label text-xs font-semibold whitespace-nowrap">Synced</span>
-            </button>
-        </header>
-
-        <!-- TAB 1: HOME -->
-        <main id="viewHome" class="px-5 flex flex-col gap-6 flex-1">
-            <!-- Hero Balance Card -->
-            <section>
-                <article
-                    class="bg-primary text-on-primary rounded-lg p-5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] flex flex-col gap-5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex flex-col gap-1">
-                            <span class="text-xs text-slate-300">Saldo Bulan Terpilih</span>
-                            <p id="totalBalance" class="font-display text-3xl font-bold text-on-primary tabular-nums">Rp
-                                0</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center">
-                            <span
-                                class="material-symbols-outlined text-lg text-on-primary">account_balance_wallet</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-surface-card text-on-surface rounded-md p-3 flex flex-col gap-1">
-                            <div class="flex items-center gap-1.5">
-                                <span
-                                    class="w-6 h-6 rounded-full bg-income-container text-on-income-container flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-sm">arrow_downward</span>
-                                </span>
-                                <span class="font-label text-xs font-semibold text-text-secondary">Pemasukan</span>
-                            </div>
-                            <p id="totalIncome"
-                                class="font-title text-base font-semibold text-income-text tabular-nums">+ Rp 0</p>
-                        </div>
-
-                        <div class="bg-surface-card text-on-surface rounded-md p-3 flex flex-col gap-1">
-                            <div class="flex items-center gap-1.5">
-                                <span
-                                    class="w-6 h-6 rounded-full bg-expense-container text-on-expense-container flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-sm">arrow_upward</span>
-                                </span>
-                                <span class="font-label text-xs font-semibold text-text-secondary">Pengeluaran</span>
-                            </div>
-                            <p id="totalExpense"
-                                class="font-title text-base font-semibold text-expense-text tabular-nums">- Rp 0</p>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <!-- Quick Action Row -->
-            <section>
-                <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="openModal('income')" class="flex flex-col items-center gap-2">
-                        <span
-                            class="w-12 h-12 rounded-md bg-income-container text-on-income-container flex items-center justify-center">
-                            <span class="material-symbols-outlined text-xl">add_circle</span>
-                        </span>
-                        <span
-                            class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Pemasukan</span>
-                    </button>
-
-                    <button type="button" onclick="openModal('expense')" class="flex flex-col items-center gap-2">
-                        <span
-                            class="w-12 h-12 rounded-md bg-expense-container text-on-expense-container flex items-center justify-center">
-                            <span class="material-symbols-outlined text-xl">remove_circle</span>
-                        </span>
-                        <span
-                            class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Pengeluaran</span>
-                    </button>
-
-                    <a href="AnalyticsReports.html" class="flex flex-col items-center gap-2">
-                        <span
-                            class="w-12 h-12 rounded-md bg-category-blue-bg text-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-xl">donut_large</span>
-                        </span>
-                        <span
-                            class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Statistik</span>
-                    </a>
-
-                    <button type="button" onclick="openSheetLink()" class="flex flex-col items-center gap-2">
-                        <span
-                            class="w-12 h-12 rounded-md bg-sheets-container text-on-sheets-container flex items-center justify-center">
-                            <span class="material-symbols-outlined text-xl">table_view</span>
-                        </span>
-                        <span class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Buka
-                            Sheet</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- Recent Transactions List -->
-            <section class="flex flex-col gap-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-title text-lg font-semibold text-on-surface">Riwayat Transaksi</h2>
-                    <span id="txCount" class="font-label text-xs font-semibold text-text-secondary">0 item</span>
-                </div>
-
-                <div id="transactionList"
-                    class="bg-surface-card rounded-lg border border-outline-subtle shadow-[0_2px_12px_rgba(15,23,42,0.04)] divide-y divide-outline-subtle">
-                </div>
-            </section>
-        </main>
-
-        <!-- TAB 2: STATISTIK -->
-        <section id="viewStats" class="px-5 hidden flex-col gap-5 flex-1">
-            <div class="bg-surface-card rounded-lg p-5 border border-outline-subtle">
-                <h2 class="font-title text-base font-bold mb-1">Pengeluaran per Kategori</h2>
-                <p class="text-xs text-text-secondary mb-4">Berdasarkan bulan yang dipilih di atas</p>
-                <div class="max-w-[240px] mx-auto">
-                    <canvas id="categoryChart"></canvas>
-                </div>
-            </div>
-
-            <div id="categoryBreakdown"
-                class="bg-surface-card rounded-lg p-4 border border-outline-subtle flex flex-col gap-3"></div>
-        </section>
-
-        <!-- TAB 3: PENGATURAN SHEETS -->
-        <section id="viewSettings" class="px-5 hidden flex-col gap-5 flex-1">
-            <div class="bg-surface-card rounded-lg p-5 border border-outline-subtle flex flex-col gap-4">
-                <div class="flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 rounded-md bg-sheets-container text-on-sheets-container flex items-center justify-center">
-                        <span class="material-symbols-outlined">table_chart</span>
-                    </div>
-                    <div>
-                        <h2 class="font-title text-base font-bold">Database Google Sheets</h2>
-                        <p class="text-xs text-text-secondary">Sinkronisasi real-time via Apps Script</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-col gap-3">
-                    <div>
-                        <label class="text-xs font-semibold text-text-secondary">Nama Panggilan</label>
-                        <input id="userNameInput" type="text"
-                            class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-text-secondary">URL Web App Google Apps Script</label>
-                        <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                            class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-text-secondary">Link File Google Sheets
-                            (Opsional)</label>
-                        <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/..."
-                            class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
-                    </div>
-                </div>
-
-                <button type="button" onclick="saveSettings()"
-                    class="w-full py-3 rounded-md bg-sheets-green text-white font-semibold text-sm hover:opacity-95 transition">
-                    Simpan & Sinkronkan Sekarang
-                </button>
-            </div>
-        </section>
-
-        <!-- Bottom Navigation Bar -->
-        <nav
-            class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-surface-card border-t border-outline-subtle px-4 py-2 z-30">
-            <div class="grid grid-cols-4 items-center">
-                <button id="navHome" type="button" onclick="switchTab('home')"
-                    class="flex flex-col items-center gap-1 py-1 text-primary">
-                    <span class="material-symbols-outlined text-xl">home</span>
-                    <span class="font-label text-xs font-semibold">Home</span>
-                </button>
-
-                <a id="navStats" href="AnalyticsReports.html"
-                    class="flex flex-col items-center gap-1 py-1 text-text-muted">
-                    <span class="material-symbols-outlined text-xl">bar_chart</span>
-                    <span class="font-label text-xs font-semibold">Statistik</span>
-                </a>
-
-                <div class="flex justify-center -mt-6">
-                    <a href="AddTransaction.html" aria-label="Tambah Transaksi"
-                        class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(15,23,42,0.24)] flex items-center justify-center hover:bg-primary-soft active:scale-95 transition">
-                        <span class="material-symbols-outlined text-2xl">add</span>
-                    </a>
-                </div>
-
-                <a id="navSettings" href="SheetsSettings.html"
-                    class="flex flex-col items-center gap-1 py-1 text-text-muted">
-                    <span class="material-symbols-outlined text-xl">settings</span>
-                    <span class="font-label text-xs font-semibold">Sheets</span>
-                </a>
-            </div>
-        </nav>
-    </div>
-
-    <!-- Modal Tambah Transaksi -->
-    <div id="txModal" class="fixed inset-0 bg-black/50 hidden items-end justify-center z-50">
-        <div class="bg-surface-card w-full max-w-md rounded-t-xl p-5 flex flex-col gap-4">
-            <div class="flex items-center justify-between">
-                <h3 class="font-title text-lg font-bold">Catat Transaksi</h3>
-                <button type="button" onclick="closeModal()" class="text-text-muted hover:text-on-surface">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 bg-surface p-1 rounded-md">
-                <button id="tabExpense" type="button" onclick="setTxType('expense')"
-                    class="py-2 rounded-md text-xs font-semibold bg-expense-container text-expense-text">Pengeluaran</button>
-                <button id="tabIncome" type="button" onclick="setTxType('income')"
-                    class="py-2 rounded-md text-xs font-semibold text-text-secondary">Pemasukan</button>
-            </div>
-
-            <div class="flex flex-col gap-3">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-xs font-semibold text-text-secondary">Nominal (Rp)</label>
-                        <input id="txAmount" type="number" inputmode="numeric" placeholder="25000"
-                            class="mt-1 w-full rounded-md border-outline-subtle text-sm font-semibold" />
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-text-secondary">Tanggal</label>
-                        <input id="txDate" type="date" class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-xs font-semibold text-text-secondary">Kategori</label>
-                        <select id="txCategory" class="mt-1 w-full rounded-md border-outline-subtle text-sm">
-                            <option value="Makan & Minum">Makan & Minum</option>
-                            <option value="Transportasi">Transportasi</option>
-                            <option value="Belanja">Belanja</option>
-                            <option value="Tagihan">Tagihan</option>
-                            <option value="Gaji">Gaji</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-text-secondary">Dompet</label>
-                        <select id="txWallet" class="mt-1 w-full rounded-md border-outline-subtle text-sm">
-                            <option value="Cash">Cash</option>
-                            <option value="BCA">BCA</option>
-                            <option value="BRI">BRI</option>
-                            <option value="GoPay">GoPay</option>
-                            <option value="DANA">DANA</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="text-xs font-semibold text-text-secondary">Keterangan</label>
-                    <input id="txNote" type="text" placeholder="Contoh: Makan siang"
-                        class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
-                </div>
-            </div>
-
-            <button type="button" onclick="saveTransaction()"
-                class="w-full py-3 rounded-md bg-primary text-on-primary font-semibold text-sm hover:bg-primary-soft transition">
-                Simpan ke Google Sheets
-            </button>
+    <!-- Top Header -->
+    <header class="px-page-margin pt-section pb-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col">
+          <h1 id="greetingName" class="font-headline text-headline-md text-on-surface">Halo, Ziqrillah</h1>
+          <button type="button" class="inline-flex items-center gap-gutter-xs text-text-secondary hover:text-on-surface transition-colors duration-state-change w-fit mt-gutter-xs">
+            <span class="font-label text-label-lg">Desember 2026</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+          </button>
         </div>
-    </div>
 
-    <script>
-        const TX_KEY = 'dompetku_web_tx_v1';
-        const SETTINGS_KEY = 'dompetku_sheets_settings_v1';
+        <!-- Sync Status Badge -->
+        <button type="button" onclick="syncTransactions()" aria-label="Sinkronisasi Google Sheets" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-sheets-container text-on-sheets-container hover:opacity-90 transition-opacity duration-state-change">
+          <span id="syncIcon" class="material-symbols-outlined text-title-md text-sheets-text" aria-hidden="true">sync</span>
+          <span id="syncStatusLabel" class="font-label text-label-md whitespace-nowrap">Synced with Google Sheets</span>
+        </button>
+      </div>
+    </header>
 
-        const defaultSettings = {
-            email: 'budi.santoso@gmail.com',
-            fileName: 'Keuangan_Pribadi_2026.xlsx',
-            scriptUrl: '',
-            sheetUrl: '',
-            lastSynced: '-',
-            autoSync: true,
-            dailyReminder: false,
-            categories: ['Makan & Minum', 'Transportasi', 'Belanja', 'Tagihan', 'Gaji', 'Lainnya'],
-            wallets: ['Cash', 'BCA', 'GoPay'],
-            userName: 'Budi'
-        };
+    <!-- Main Content -->
+    <main class="px-page-margin flex flex-col gap-section flex-1">
 
-        let currentType = 'expense';
-        let chartInstance = null;
-        let settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
-        // Migrasi ringan dari konfigurasi lama (jika ada)
-        try {
-            const legacy = JSON.parse(localStorage.getItem('dompetku_web_cfg_v1') || 'null');
-            if (legacy && typeof legacy === 'object') {
-                if (!settings.userName && legacy.userName) settings.userName = legacy.userName;
-                if (!settings.scriptUrl && legacy.scriptUrl) settings.scriptUrl = legacy.scriptUrl;
-                if (!settings.sheetUrl && legacy.sheetUrl) settings.sheetUrl = legacy.sheetUrl;
-            }
-        } catch (e) {}
-        let transactions = JSON.parse(localStorage.getItem(TX_KEY) || 'null') || [
-            { id: '1', tanggal: '2026-12-10', tipe: 'expense', kategori: 'Makan & Minum', keterangan: 'Makan Siang', dompet: 'GoPay', nominal: 45000 },
-            { id: '2', tanggal: '2026-12-08', tipe: 'income', kategori: 'Gaji', keterangan: 'Gaji Bulanan', dompet: 'BCA', nominal: 8500000 },
-            { id: '3', tanggal: '2026-12-07', tipe: 'expense', kategori: 'Transportasi', keterangan: 'Bensin', dompet: 'Cash', nominal: 150000 }
-        ];
+      <!-- Hero Balance Card -->
+      <section aria-label="Ringkasan Saldo">
+        <article class="bg-primary text-on-primary rounded-lg p-gutter-xl shadow-[0_6px_20px_rgba(15,23,42,0.12)] flex flex-col gap-gutter-xl">
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-body-sm text-outline-subtle">Total Saldo</span>
+              <p id="totalBalance" class="font-display text-display-lg-mobile text-on-primary tabular-nums">Rp 12.450.000</p>
+            </div>
+            <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg text-on-primary" aria-hidden="true">account_balance_wallet</span>
+            </div>
+          </div>
 
-        const todayStr = new Date().toISOString().slice(0, 10);
-        document.getElementById('monthFilter').value = todayStr.slice(0, 7);
-        document.getElementById('txDate').value = todayStr;
-
-        const formatRp = (num) => 'Rp ' + Math.abs(Number(num) || 0).toLocaleString('id-ID');
-        const saveSettingsStorage = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-
-        function getUserName() {
-            if (settings.userName) return settings.userName;
-            const email = settings.email || '';
-            if (email.includes('@')) return email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim() || 'Budi';
-            return 'Budi';
-        }
-
-        function getCategories() {
-            return Array.isArray(settings.categories) && settings.categories.length ? settings.categories : defaultSettings.categories;
-        }
-        function getWallets() {
-            return Array.isArray(settings.wallets) && settings.wallets.length ? settings.wallets : defaultSettings.wallets;
-        }
-
-        function getFilteredTransactions() {
-            const selectedMonth = document.getElementById('monthFilter').value;
-            if (!selectedMonth) return transactions;
-            return transactions.filter(t => String(t.tanggal).startsWith(selectedMonth));
-        }
-
-        function renderFormOptions() {
-            const catSel = document.getElementById('txCategory');
-            const walSel = document.getElementById('txWallet');
-            const prevCat = catSel.value;
-            const prevWal = walSel.value;
-            catSel.innerHTML = getCategories().map(c => `<option value="${c}">${c}</option>`).join('');
-            walSel.innerHTML = getWallets().map(w => `<option value="${w}">${w}</option>`).join('');
-            if ([...catSel.options].some(o => o.value === prevCat)) catSel.value = prevCat;
-            if ([...walSel.options].some(o => o.value === prevWal)) walSel.value = prevWal;
-        }
-
-        function renderApp() {
-            document.getElementById('greetingText').textContent = `Halo, ${getUserName()}`;
-            document.getElementById('userNameInput').value = getUserName();
-            document.getElementById('scriptUrlInput').value = settings.scriptUrl || '';
-            document.getElementById('sheetUrlInput').value = settings.sheetUrl || '';
-            renderFormOptions();
-
-            const filtered = getFilteredTransactions();
-            const income = filtered.filter(t => t.tipe === 'income').reduce((a, b) => a + Number(b.nominal), 0);
-            const expense = filtered.filter(t => t.tipe === 'expense').reduce((a, b) => a + Number(b.nominal), 0);
-            const balance = income - expense;
-
-            document.getElementById('totalBalance').textContent = (balance < 0 ? '- ' : '') + formatRp(balance);
-            document.getElementById('totalIncome').textContent = '+ ' + formatRp(income);
-            document.getElementById('totalExpense').textContent = '- ' + formatRp(expense);
-            document.getElementById('txCount').textContent = `${filtered.length} item`;
-            document.getElementById('syncLabel').textContent = settings.scriptUrl ? (settings.lastSynced && settings.lastSynced !== '-' ? 'Synced' : 'Siap') : 'Local';
-
-            const listEl = document.getElementById('transactionList');
-            if (!filtered.length) {
-                listEl.innerHTML = '<div class="p-6 text-center text-sm text-text-secondary">Tidak ada transaksi di bulan ini.</div>';
-            } else {
-                listEl.innerHTML = filtered.map(tx => {
-                    const isInc = tx.tipe === 'income';
-                    const iconBg = isInc ? 'bg-income-container text-on-income-container' : 'bg-category-amber-bg text-primary';
-                    const iconName = isInc ? 'payments' : (tx.kategori === 'Transportasi' ? 'local_gas_station' : 'restaurant');
-                    return `
-            <div class="p-4 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-md ${iconBg} flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-lg">${iconName}</span>
-                </div>
-                <div class="flex flex-col min-w-0">
-                  <span class="font-title text-sm font-semibold text-on-surface truncate">${tx.keterangan || tx.kategori}</span>
-                  <span class="text-xs text-text-secondary truncate">${tx.tanggal} • ${tx.dompet || '-'}</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="font-label text-sm font-semibold tabular-nums ${isInc ? 'text-income-text' : 'text-expense-text'}">
-                  ${isInc ? '+ ' : '- '}${formatRp(tx.nominal)}
+          <!-- Summary Sub-cards Side-by-Side -->
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="bg-surface-card text-on-surface-card rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-6 h-6 rounded-full bg-income-container text-on-income-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_downward</span>
                 </span>
-                <button type="button" onclick="deleteTransaction('${tx.id}')" title="Hapus" class="text-slate-300 hover:text-expense-text">
-                  <span class="material-symbols-outlined text-base">delete</span>
-                </button>
+                <span class="font-label text-label-md text-text-secondary">Pemasukan</span>
+              </div>
+              <p id="totalIncome" class="font-title text-title-md text-income-text tabular-nums">+ Rp 8.500.000</p>
+            </div>
+
+            <div class="bg-surface-card text-on-surface-card rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-6 h-6 rounded-full bg-expense-container text-on-expense-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_upward</span>
+                </span>
+                <span class="font-label text-label-md text-text-secondary">Pengeluaran</span>
+              </div>
+              <p id="totalExpense" class="font-title text-title-md text-expense-text tabular-nums">- Rp 3.250.000</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Quick Action Row -->
+      <section aria-label="Aksi Cepat">
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <a href="AddTransaction.html" class="flex flex-col items-center gap-gutter-sm group">
+            <span class="w-12 h-12 rounded-md bg-income-container text-on-income-container flex items-center justify-center shadow-[0_2px_8px_rgba(15,23,42,0.04)] group-hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add_circle</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface text-center text-balance">Tambah Pemasukan</span>
+          </a>
+
+          <a href="AddTransaction.html" class="flex flex-col items-center gap-gutter-sm group">
+            <span class="w-12 h-12 rounded-md bg-expense-container text-on-expense-container flex items-center justify-center shadow-[0_2px_8px_rgba(15,23,42,0.04)] group-hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">remove_circle</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface text-center text-balance">Tambah Pengeluaran</span>
+          </a>
+
+          <a href="AddTransaction.html" class="flex flex-col items-center gap-gutter-sm group">
+            <span class="w-12 h-12 rounded-md bg-category-blue-bg text-primary flex items-center justify-center shadow-[0_2px_8px_rgba(15,23,42,0.04)] group-hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">swap_horiz</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface text-center text-balance">Transfer</span>
+          </a>
+
+          <a href="SheetsSettings.html" class="flex flex-col items-center gap-gutter-sm group">
+            <span class="w-12 h-12 rounded-md bg-sheets-container text-on-sheets-container flex items-center justify-center shadow-[0_2px_8px_rgba(15,23,42,0.04)] group-hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">table_view</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface text-center text-balance">Buka Sheet</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Transactions List -->
+      <section aria-label="Transaksi Terbaru" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-on-surface">Transaksi Terbaru</h2>
+          <a href="AnalyticsReports.html" class="font-label text-label-md text-text-secondary hover:text-primary transition-colors duration-state-change">Lihat Semua</a>
+        </div>
+
+        <div id="recentTransactionsList" class="bg-surface-card rounded-lg border border-outline-subtle shadow-[0_2px_12px_rgba(15,23,42,0.04)] divide-y divide-outline-subtle">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-category-amber-bg text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">restaurant</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface">Makan Siang</span>
+                <span class="font-body text-body-sm text-text-secondary">10 Des 2026 • GoPay</span>
               </div>
             </div>
-          `;
-                }).join('');
-            }
+            <span class="font-label text-label-lg text-expense-text tabular-nums shrink-0">- Rp 45.000</span>
+          </div>
 
-            renderStats(filtered);
-        }
-
-        function renderStats(filtered) {
-            const expenses = filtered.filter(t => t.tipe === 'expense');
-            const grouped = {};
-            expenses.forEach(t => {
-                const key = t.kategori || 'Lainnya';
-                grouped[key] = (grouped[key] || 0) + Number(t.nominal);
-            });
-
-            const labels = Object.keys(grouped);
-            const values = Object.values(grouped);
-            const totalExp = values.reduce((a, b) => a + b, 0);
-
-            const breakdownEl = document.getElementById('categoryBreakdown');
-            if (!labels.length) {
-                breakdownEl.innerHTML = '<p class="text-center text-xs text-text-secondary">Belum ada data pengeluaran untuk dianalisis.</p>';
-            } else {
-                breakdownEl.innerHTML = labels.map((cat, idx) => {
-                    const pct = totalExp ? Math.round((values[idx] / totalExp) * 100) : 0;
-                    return `
-            <div class="flex items-center justify-between text-sm">
-              <span class="font-semibold">${cat} <span class="text-xs text-text-secondary">(${pct}%)</span></span>
-              <span class="font-semibold text-expense-text tabular-nums">${formatRp(values[idx])}</span>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-income-container text-on-income-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">payments</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface">Gaji Bulanan</span>
+                <span class="font-body text-body-sm text-text-secondary">08 Des 2026 • BCA</span>
+              </div>
             </div>
-          `;
-                }).join('');
-            }
+            <span class="font-label text-label-lg text-income-text tabular-nums shrink-0">+ Rp 8.500.000</span>
+          </div>
 
-            const ctx = document.getElementById('categoryChart');
-            if (chartInstance) chartInstance.destroy();
-            chartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels.length ? labels : ['Kosong'],
-                    datasets: [{
-                        data: values.length ? values : [1],
-                        backgroundColor: values.length ? ['#0F172A', '#EF4444', '#F59E0B', '#3B82F6', '#8B5CF6', '#10B981'] : ['#E2E8F0'],
-                        borderWidth: 0
-                    }]
-                },
-                options: { plugins: { legend: { display: false } }, cutout: '68%' }
-            });
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-category-blue-bg text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_gas_station</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface">Bensin</span>
+                <span class="font-body text-body-sm text-text-secondary">07 Des 2026 • Cash</span>
+              </div>
+            </div>
+            <span class="font-label text-label-lg text-expense-text tabular-nums shrink-0">- Rp 150.000</span>
+          </div>
+
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-category-violet-bg text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface">Token Listrik PLN</span>
+                <span class="font-body text-body-sm text-text-secondary">05 Des 2026 • BCA</span>
+              </div>
+            </div>
+            <span class="font-label text-label-lg text-expense-text tabular-nums shrink-0">- Rp 350.000</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-surface-card border-t border-outline-subtle px-gutter-lg py-gutter-sm z-30">
+      <div class="grid grid-cols-5 items-center">
+        <a href="index.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">home</span>
+          <span class="font-label text-label-md">Home</span>
+        </a>
+
+        <a href="AnalyticsReports.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-text-muted hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span>
+          <span class="font-label text-label-md">Statistik</span>
+        </a>
+
+        <!-- Center Floating '+' Button -->
+        <div class="flex justify-center -mt-7">
+          <a href="AddTransaction.html" aria-label="Tambah Transaksi" class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(15,23,42,0.24)] flex items-center justify-center hover:bg-primary-soft active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">add</span>
+          </a>
+        </div>
+
+        <a href="AnalyticsReports.html#anggaran" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-text-muted hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">pie_chart</span>
+          <span class="font-label text-label-md">Anggaran</span>
+        </a>
+
+        <a href="SheetsSettings.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-text-muted hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+          <span class="font-label text-label-md">Pengaturan</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    const TX_KEY = 'dompetku_web_tx_v1';
+    const SETTINGS_KEY = 'dompetku_sheets_settings_v1';
+
+    const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    const savedTx = JSON.parse(localStorage.getItem(TX_KEY) || 'null');
+    const displayName = (settings.userName && settings.userName.trim()) || 'Ziqrillah';
+    document.getElementById('greetingName').textContent = `Halo, ${displayName}`;
+
+    const formatRp = (num) => 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+
+    function renderSavedTransactions(list) {
+      const inc = list.filter(t => t.tipe === 'income').reduce((a, b) => a + Number(b.nominal), 0);
+      const exp = list.filter(t => t.tipe === 'expense').reduce((a, b) => a + Number(b.nominal), 0);
+      const bal = inc - exp;
+
+      document.getElementById('totalBalance').textContent = (bal < 0 ? '- ' : '') + formatRp(Math.abs(bal));
+      document.getElementById('totalIncome').textContent = '+ ' + formatRp(inc);
+      document.getElementById('totalExpense').textContent = '- ' + formatRp(exp);
+
+      const container = document.getElementById('recentTransactionsList');
+      if (!list.length) return;
+
+      container.innerHTML = list.slice(0, 6).map(tx => {
+        const isInc = tx.tipe === 'income';
+        const iconBg = isInc ? 'bg-income-container text-on-income-container' : 'bg-category-amber-bg text-primary';
+        const iconName = isInc ? 'payments' : (tx.kategori === 'Transportasi' ? 'local_gas_station' : 'restaurant');
+        return `
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md ${iconBg} flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">${iconName}</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface truncate">${tx.keterangan || tx.kategori}</span>
+                <span class="font-body text-body-sm text-text-secondary truncate">${tx.tanggal} • ${tx.dompet}</span>
+              </div>
+            </div>
+            <span class="font-label text-label-lg tabular-nums shrink-0 ${isInc ? 'text-income-text' : 'text-expense-text'}">
+              ${isInc ? '+ ' : '- '}${formatRp(tx.nominal)}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function syncTransactions() {
+      if (!settings.scriptUrl) return;
+      const label = document.getElementById('syncStatusLabel');
+      label.textContent = 'Syncing...';
+      try {
+        const res = await fetch(settings.scriptUrl);
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.data)) {
+          localStorage.setItem(TX_KEY, JSON.stringify(json.data));
+          renderSavedTransactions(json.data);
         }
+        label.textContent = 'Synced with Google Sheets';
+      } catch (e) {
+        label.textContent = 'Local Mode';
+      }
+    }
 
-        function switchTab(tab) {
-            ['viewHome', 'viewStats', 'viewSettings'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-                document.getElementById(id).classList.remove('flex');
-            });
-            ['navHome', 'navStats', 'navSettings'].forEach(id => {
-                document.getElementById(id).classList.remove('text-primary');
-                document.getElementById(id).classList.add('text-text-muted');
-            });
-
-            const map = {
-                home: ['viewHome', 'navHome'],
-                stats: ['viewStats', 'navStats'],
-                settings: ['viewSettings', 'navSettings']
-            };
-            document.getElementById(map[tab][0]).classList.remove('hidden');
-            document.getElementById(map[tab][0]).classList.add('flex');
-            document.getElementById(map[tab][1]).classList.add('text-primary');
-            document.getElementById(map[tab][1]).classList.remove('text-text-muted');
-        }
-
-        function setTxType(type) {
-            currentType = type;
-            const expBtn = document.getElementById('tabExpense');
-            const incBtn = document.getElementById('tabIncome');
-            if (type === 'expense') {
-                expBtn.className = 'py-2 rounded-md text-xs font-semibold bg-expense-container text-expense-text';
-                incBtn.className = 'py-2 rounded-md text-xs font-semibold text-text-secondary';
-            } else {
-                incBtn.className = 'py-2 rounded-md text-xs font-semibold bg-income-container text-income-text';
-                expBtn.className = 'py-2 rounded-md text-xs font-semibold text-text-secondary';
-            }
-        }
-
-        function openModal(type = 'expense') {
-            setTxType(type);
-            document.getElementById('txModal').classList.remove('hidden');
-            document.getElementById('txModal').classList.add('flex');
-        }
-
-        function closeModal() {
-            document.getElementById('txModal').classList.add('hidden');
-            document.getElementById('txModal').classList.remove('flex');
-        }
-
-        async function saveTransaction() {
-            const amount = Number(document.getElementById('txAmount').value);
-            if (!amount || amount <= 0) return alert('Masukkan nominal yang valid.');
-
-            const tx = {
-                id: Date.now().toString(),
-                tanggal: document.getElementById('txDate').value || todayStr,
-                tipe: currentType,
-                kategori: document.getElementById('txCategory').value,
-                dompet: document.getElementById('txWallet').value,
-                keterangan: document.getElementById('txNote').value.trim() || document.getElementById('txCategory').value,
-                nominal: amount
-            };
-
-            transactions.unshift(tx);
-            localStorage.setItem(TX_KEY, JSON.stringify(transactions));
-            renderApp();
-            closeModal();
-            document.getElementById('txAmount').value = '';
-            document.getElementById('txNote').value = '';
-
-            if (settings.scriptUrl) {
-                document.getElementById('syncLabel').textContent = 'Saving...';
-                try {
-                    await fetch(settings.scriptUrl, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'add', ...tx })
-                    });
-                    const now = new Date();
-                    const tgl = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-                    const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-                    settings.lastSynced = `${tgl}, ${jam} WIB`;
-                    saveSettingsStorage();
-                    document.getElementById('syncLabel').textContent = 'Synced';
-                } catch (e) {
-                    document.getElementById('syncLabel').textContent = 'Local';
-                }
-            }
-        }
-
-        async function deleteTransaction(id) {
-            if (!confirm('Hapus transaksi ini?')) return;
-            transactions = transactions.filter(t => t.id !== id);
-            localStorage.setItem(TX_KEY, JSON.stringify(transactions));
-            renderApp();
-
-            if (settings.scriptUrl) {
-                try {
-                    await fetch(settings.scriptUrl, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'delete', id })
-                    });
-                } catch (e) { }
-            }
-        }
-
-        async function syncWithSheets() {
-            if (!settings.scriptUrl) {
-                switchTab('settings');
-                return alert('Masukkan URL Web App Google Apps Script di tab Sheets terlebih dahulu.');
-            }
-            const label = document.getElementById('syncLabel');
-            label.textContent = 'Syncing...';
-            try {
-                const res = await fetch(settings.scriptUrl);
-                const json = await res.json();
-                if (json.status === 'ok' && Array.isArray(json.data)) {
-                    transactions = json.data;
-                    localStorage.setItem(TX_KEY, JSON.stringify(transactions));
-                }
-                const now = new Date();
-                const tgl = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-                const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-                settings.lastSynced = `${tgl}, ${jam} WIB`;
-                saveSettingsStorage();
-                renderApp();
-                label.textContent = 'Synced';
-            } catch (e) {
-                label.textContent = 'Error Sync';
-            }
-        }
-
-        function saveSettings() {
-            settings.userName = document.getElementById('userNameInput').value.trim() || 'Budi';
-            settings.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
-            settings.sheetUrl = document.getElementById('sheetUrlInput').value.trim();
-            saveSettingsStorage();
-            renderApp();
-            switchTab('home');
-            if (settings.scriptUrl) syncWithSheets();
-        }
-
-        function openSheetLink() {
-            if (settings.sheetUrl) {
-                window.open(settings.sheetUrl, '_blank');
-            } else {
-                switchTab('settings');
-            }
-        }
-
-        renderApp();
-    </script>
+    if (Array.isArray(savedTx) && savedTx.length) {
+      renderSavedTransactions(savedTx);
+    }
+  </script>
 </body>
-
 </html>
