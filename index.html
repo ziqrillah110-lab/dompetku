@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>DompetKu — Manajemen Keuangan Pribadi</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#0F172A',
+                        'on-primary': '#FFFFFF',
+                        'primary-soft': '#3F465C',
+                        'surface': '#F8FAFC',
+                        'on-surface': '#0F172A',
+                        'surface-card': '#FFFFFF',
+                        'outline-subtle': '#E0E3E5',
+                        'text-secondary': '#444749',
+                        'text-muted': '#5C5F61',
+                        'income': '#10B981',
+                        'income-container': '#BEFFDB',
+                        'on-income-container': '#005236',
+                        'income-text': '#006C49',
+                        'expense': '#EF4444',
+                        'expense-container': '#FFEDEB',
+                        'on-expense-container': '#B91A24',
+                        'expense-text': '#B91A24',
+                        'sheets-green': '#0F9D58',
+                        'sheets-container': '#C3FFD0',
+                        'on-sheets-container': '#00522B',
+                        'sheets-text': '#00522B',
+                        'category-amber-bg': '#FEF3C7',
+                        'category-blue-bg': '#DBEAFE',
+                        'category-violet-bg': '#EDE9FE',
+                    },
+                    borderRadius: {
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    fontFamily: {
+                        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+        rel="stylesheet" />
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            overflow: hidden;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-200 text-on-surface font-body antialiased min-h-screen">
+    <div class="max-w-md mx-auto min-h-screen bg-surface flex flex-col relative pb-24 shadow-xl">
+
+        <!-- Top Header -->
+        <header class="px-5 pt-6 pb-4 flex items-center justify-between gap-3 bg-surface sticky top-0 z-20">
+            <div class="flex flex-col">
+                <h1 id="greetingText" class="font-headline text-xl font-bold text-on-surface">Halo, Budi</h1>
+                <input id="monthFilter" type="month" onchange="renderApp()"
+                    class="mt-1 border-none bg-transparent p-0 font-label text-sm font-semibold text-text-secondary focus:ring-0 cursor-pointer" />
+            </div>
+
+            <button id="syncBtn" type="button" onclick="syncWithSheets()"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-sheets-container text-on-sheets-container hover:opacity-90 transition">
+                <span id="syncIcon" class="material-symbols-outlined text-base text-sheets-text">sync</span>
+                <span id="syncLabel" class="font-label text-xs font-semibold whitespace-nowrap">Synced</span>
+            </button>
+        </header>
+
+        <!-- TAB 1: HOME -->
+        <main id="viewHome" class="px-5 flex flex-col gap-6 flex-1">
+            <!-- Hero Balance Card -->
+            <section>
+                <article
+                    class="bg-primary text-on-primary rounded-lg p-5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] flex flex-col gap-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-xs text-slate-300">Saldo Bulan Terpilih</span>
+                            <p id="totalBalance" class="font-display text-3xl font-bold text-on-primary tabular-nums">Rp
+                                0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center">
+                            <span
+                                class="material-symbols-outlined text-lg text-on-primary">account_balance_wallet</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-surface-card text-on-surface rounded-md p-3 flex flex-col gap-1">
+                            <div class="flex items-center gap-1.5">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-income-container text-on-income-container flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-sm">arrow_downward</span>
+                                </span>
+                                <span class="font-label text-xs font-semibold text-text-secondary">Pemasukan</span>
+                            </div>
+                            <p id="totalIncome"
+                                class="font-title text-base font-semibold text-income-text tabular-nums">+ Rp 0</p>
+                        </div>
+
+                        <div class="bg-surface-card text-on-surface rounded-md p-3 flex flex-col gap-1">
+                            <div class="flex items-center gap-1.5">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-expense-container text-on-expense-container flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-sm">arrow_upward</span>
+                                </span>
+                                <span class="font-label text-xs font-semibold text-text-secondary">Pengeluaran</span>
+                            </div>
+                            <p id="totalExpense"
+                                class="font-title text-base font-semibold text-expense-text tabular-nums">- Rp 0</p>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Quick Action Row -->
+            <section>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="openModal('income')" class="flex flex-col items-center gap-2">
+                        <span
+                            class="w-12 h-12 rounded-md bg-income-container text-on-income-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl">add_circle</span>
+                        </span>
+                        <span
+                            class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Pemasukan</span>
+                    </button>
+
+                    <button type="button" onclick="openModal('expense')" class="flex flex-col items-center gap-2">
+                        <span
+                            class="w-12 h-12 rounded-md bg-expense-container text-on-expense-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl">remove_circle</span>
+                        </span>
+                        <span
+                            class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Pengeluaran</span>
+                    </button>
+
+                    <a href="AnalyticsReports.html" class="flex flex-col items-center gap-2">
+                        <span
+                            class="w-12 h-12 rounded-md bg-category-blue-bg text-primary flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl">donut_large</span>
+                        </span>
+                        <span
+                            class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Statistik</span>
+                    </a>
+
+                    <button type="button" onclick="openSheetLink()" class="flex flex-col items-center gap-2">
+                        <span
+                            class="w-12 h-12 rounded-md bg-sheets-container text-on-sheets-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl">table_view</span>
+                        </span>
+                        <span class="font-label text-xs font-semibold text-on-surface text-center leading-tight">Buka
+                            Sheet</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Recent Transactions List -->
+            <section class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-title text-lg font-semibold text-on-surface">Riwayat Transaksi</h2>
+                    <span id="txCount" class="font-label text-xs font-semibold text-text-secondary">0 item</span>
+                </div>
+
+                <div id="transactionList"
+                    class="bg-surface-card rounded-lg border border-outline-subtle shadow-[0_2px_12px_rgba(15,23,42,0.04)] divide-y divide-outline-subtle">
+                </div>
+            </section>
+        </main>
+
+        <!-- TAB 2: STATISTIK -->
+        <section id="viewStats" class="px-5 hidden flex-col gap-5 flex-1">
+            <div class="bg-surface-card rounded-lg p-5 border border-outline-subtle">
+                <h2 class="font-title text-base font-bold mb-1">Pengeluaran per Kategori</h2>
+                <p class="text-xs text-text-secondary mb-4">Berdasarkan bulan yang dipilih di atas</p>
+                <div class="max-w-[240px] mx-auto">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div id="categoryBreakdown"
+                class="bg-surface-card rounded-lg p-4 border border-outline-subtle flex flex-col gap-3"></div>
+        </section>
+
+        <!-- TAB 3: PENGATURAN SHEETS -->
+        <section id="viewSettings" class="px-5 hidden flex-col gap-5 flex-1">
+            <div class="bg-surface-card rounded-lg p-5 border border-outline-subtle flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-md bg-sheets-container text-on-sheets-container flex items-center justify-center">
+                        <span class="material-symbols-outlined">table_chart</span>
+                    </div>
+                    <div>
+                        <h2 class="font-title text-base font-bold">Database Google Sheets</h2>
+                        <p class="text-xs text-text-secondary">Sinkronisasi real-time via Apps Script</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Nama Panggilan</label>
+                        <input id="userNameInput" type="text"
+                            class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">URL Web App Google Apps Script</label>
+                        <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                            class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Link File Google Sheets
+                            (Opsional)</label>
+                        <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/..."
+                            class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
+                    </div>
+                </div>
+
+                <button type="button" onclick="saveSettings()"
+                    class="w-full py-3 rounded-md bg-sheets-green text-white font-semibold text-sm hover:opacity-95 transition">
+                    Simpan & Sinkronkan Sekarang
+                </button>
+            </div>
+        </section>
+
+        <!-- Bottom Navigation Bar -->
+        <nav
+            class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-surface-card border-t border-outline-subtle px-4 py-2 z-30">
+            <div class="grid grid-cols-4 items-center">
+                <button id="navHome" type="button" onclick="switchTab('home')"
+                    class="flex flex-col items-center gap-1 py-1 text-primary">
+                    <span class="material-symbols-outlined text-xl">home</span>
+                    <span class="font-label text-xs font-semibold">Home</span>
+                </button>
+
+                <a id="navStats" href="AnalyticsReports.html"
+                    class="flex flex-col items-center gap-1 py-1 text-text-muted">
+                    <span class="material-symbols-outlined text-xl">bar_chart</span>
+                    <span class="font-label text-xs font-semibold">Statistik</span>
+                </a>
+
+                <div class="flex justify-center -mt-6">
+                    <a href="AddTransaction.html" aria-label="Tambah Transaksi"
+                        class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(15,23,42,0.24)] flex items-center justify-center hover:bg-primary-soft active:scale-95 transition">
+                        <span class="material-symbols-outlined text-2xl">add</span>
+                    </a>
+                </div>
+
+                <a id="navSettings" href="SheetsSettings.html"
+                    class="flex flex-col items-center gap-1 py-1 text-text-muted">
+                    <span class="material-symbols-outlined text-xl">settings</span>
+                    <span class="font-label text-xs font-semibold">Sheets</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Modal Tambah Transaksi -->
+    <div id="txModal" class="fixed inset-0 bg-black/50 hidden items-end justify-center z-50">
+        <div class="bg-surface-card w-full max-w-md rounded-t-xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-title text-lg font-bold">Catat Transaksi</h3>
+                <button type="button" onclick="closeModal()" class="text-text-muted hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-surface p-1 rounded-md">
+                <button id="tabExpense" type="button" onclick="setTxType('expense')"
+                    class="py-2 rounded-md text-xs font-semibold bg-expense-container text-expense-text">Pengeluaran</button>
+                <button id="tabIncome" type="button" onclick="setTxType('income')"
+                    class="py-2 rounded-md text-xs font-semibold text-text-secondary">Pemasukan</button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Nominal (Rp)</label>
+                        <input id="txAmount" type="number" inputmode="numeric" placeholder="25000"
+                            class="mt-1 w-full rounded-md border-outline-subtle text-sm font-semibold" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Tanggal</label>
+                        <input id="txDate" type="date" class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Kategori</label>
+                        <select id="txCategory" class="mt-1 w-full rounded-md border-outline-subtle text-sm">
+                            <option value="Makan & Minum">Makan & Minum</option>
+                            <option value="Transportasi">Transportasi</option>
+                            <option value="Belanja">Belanja</option>
+                            <option value="Tagihan">Tagihan</option>
+                            <option value="Gaji">Gaji</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Dompet</label>
+                        <select id="txWallet" class="mt-1 w-full rounded-md border-outline-subtle text-sm">
+                            <option value="Cash">Cash</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BRI">BRI</option>
+                            <option value="GoPay">GoPay</option>
+                            <option value="DANA">DANA</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-text-secondary">Keterangan</label>
+                    <input id="txNote" type="text" placeholder="Contoh: Makan siang"
+                        class="mt-1 w-full rounded-md border-outline-subtle text-sm" />
+                </div>
+            </div>
+
+            <button type="button" onclick="saveTransaction()"
+                class="w-full py-3 rounded-md bg-primary text-on-primary font-semibold text-sm hover:bg-primary-soft transition">
+                Simpan ke Google Sheets
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const TX_KEY = 'dompetku_web_tx_v1';
+        const SETTINGS_KEY = 'dompetku_sheets_settings_v1';
+
+        const defaultSettings = {
+            email: 'budi.santoso@gmail.com',
+            fileName: 'Keuangan_Pribadi_2026.xlsx',
+            scriptUrl: '',
+            sheetUrl: '',
+            lastSynced: '-',
+            autoSync: true,
+            dailyReminder: false,
+            categories: ['Makan & Minum', 'Transportasi', 'Belanja', 'Tagihan', 'Gaji', 'Lainnya'],
+            wallets: ['Cash', 'BCA', 'GoPay'],
+            userName: 'Budi'
+        };
+
+        let currentType = 'expense';
+        let chartInstance = null;
+        let settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+        // Migrasi ringan dari konfigurasi lama (jika ada)
+        try {
+            const legacy = JSON.parse(localStorage.getItem('dompetku_web_cfg_v1') || 'null');
+            if (legacy && typeof legacy === 'object') {
+                if (!settings.userName && legacy.userName) settings.userName = legacy.userName;
+                if (!settings.scriptUrl && legacy.scriptUrl) settings.scriptUrl = legacy.scriptUrl;
+                if (!settings.sheetUrl && legacy.sheetUrl) settings.sheetUrl = legacy.sheetUrl;
+            }
+        } catch (e) {}
+        let transactions = JSON.parse(localStorage.getItem(TX_KEY) || 'null') || [
+            { id: '1', tanggal: '2026-12-10', tipe: 'expense', kategori: 'Makan & Minum', keterangan: 'Makan Siang', dompet: 'GoPay', nominal: 45000 },
+            { id: '2', tanggal: '2026-12-08', tipe: 'income', kategori: 'Gaji', keterangan: 'Gaji Bulanan', dompet: 'BCA', nominal: 8500000 },
+            { id: '3', tanggal: '2026-12-07', tipe: 'expense', kategori: 'Transportasi', keterangan: 'Bensin', dompet: 'Cash', nominal: 150000 }
+        ];
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        document.getElementById('monthFilter').value = todayStr.slice(0, 7);
+        document.getElementById('txDate').value = todayStr;
+
+        const formatRp = (num) => 'Rp ' + Math.abs(Number(num) || 0).toLocaleString('id-ID');
+        const saveSettingsStorage = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+        function getUserName() {
+            if (settings.userName) return settings.userName;
+            const email = settings.email || '';
+            if (email.includes('@')) return email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim() || 'Budi';
+            return 'Budi';
+        }
+
+        function getCategories() {
+            return Array.isArray(settings.categories) && settings.categories.length ? settings.categories : defaultSettings.categories;
+        }
+        function getWallets() {
+            return Array.isArray(settings.wallets) && settings.wallets.length ? settings.wallets : defaultSettings.wallets;
+        }
+
+        function getFilteredTransactions() {
+            const selectedMonth = document.getElementById('monthFilter').value;
+            if (!selectedMonth) return transactions;
+            return transactions.filter(t => String(t.tanggal).startsWith(selectedMonth));
+        }
+
+        function renderFormOptions() {
+            const catSel = document.getElementById('txCategory');
+            const walSel = document.getElementById('txWallet');
+            const prevCat = catSel.value;
+            const prevWal = walSel.value;
+            catSel.innerHTML = getCategories().map(c => `<option value="${c}">${c}</option>`).join('');
+            walSel.innerHTML = getWallets().map(w => `<option value="${w}">${w}</option>`).join('');
+            if ([...catSel.options].some(o => o.value === prevCat)) catSel.value = prevCat;
+            if ([...walSel.options].some(o => o.value === prevWal)) walSel.value = prevWal;
+        }
+
+        function renderApp() {
+            document.getElementById('greetingText').textContent = `Halo, ${getUserName()}`;
+            document.getElementById('userNameInput').value = getUserName();
+            document.getElementById('scriptUrlInput').value = settings.scriptUrl || '';
+            document.getElementById('sheetUrlInput').value = settings.sheetUrl || '';
+            renderFormOptions();
+
+            const filtered = getFilteredTransactions();
+            const income = filtered.filter(t => t.tipe === 'income').reduce((a, b) => a + Number(b.nominal), 0);
+            const expense = filtered.filter(t => t.tipe === 'expense').reduce((a, b) => a + Number(b.nominal), 0);
+            const balance = income - expense;
+
+            document.getElementById('totalBalance').textContent = (balance < 0 ? '- ' : '') + formatRp(balance);
+            document.getElementById('totalIncome').textContent = '+ ' + formatRp(income);
+            document.getElementById('totalExpense').textContent = '- ' + formatRp(expense);
+            document.getElementById('txCount').textContent = `${filtered.length} item`;
+            document.getElementById('syncLabel').textContent = settings.scriptUrl ? (settings.lastSynced && settings.lastSynced !== '-' ? 'Synced' : 'Siap') : 'Local';
+
+            const listEl = document.getElementById('transactionList');
+            if (!filtered.length) {
+                listEl.innerHTML = '<div class="p-6 text-center text-sm text-text-secondary">Tidak ada transaksi di bulan ini.</div>';
+            } else {
+                listEl.innerHTML = filtered.map(tx => {
+                    const isInc = tx.tipe === 'income';
+                    const iconBg = isInc ? 'bg-income-container text-on-income-container' : 'bg-category-amber-bg text-primary';
+                    const iconName = isInc ? 'payments' : (tx.kategori === 'Transportasi' ? 'local_gas_station' : 'restaurant');
+                    return `
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-md ${iconBg} flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-lg">${iconName}</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-sm font-semibold text-on-surface truncate">${tx.keterangan || tx.kategori}</span>
+                  <span class="text-xs text-text-secondary truncate">${tx.tanggal} • ${tx.dompet || '-'}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-label text-sm font-semibold tabular-nums ${isInc ? 'text-income-text' : 'text-expense-text'}">
+                  ${isInc ? '+ ' : '- '}${formatRp(tx.nominal)}
+                </span>
+                <button type="button" onclick="deleteTransaction('${tx.id}')" title="Hapus" class="text-slate-300 hover:text-expense-text">
+                  <span class="material-symbols-outlined text-base">delete</span>
+                </button>
+              </div>
+            </div>
+          `;
+                }).join('');
+            }
+
+            renderStats(filtered);
+        }
+
+        function renderStats(filtered) {
+            const expenses = filtered.filter(t => t.tipe === 'expense');
+            const grouped = {};
+            expenses.forEach(t => {
+                const key = t.kategori || 'Lainnya';
+                grouped[key] = (grouped[key] || 0) + Number(t.nominal);
+            });
+
+            const labels = Object.keys(grouped);
+            const values = Object.values(grouped);
+            const totalExp = values.reduce((a, b) => a + b, 0);
+
+            const breakdownEl = document.getElementById('categoryBreakdown');
+            if (!labels.length) {
+                breakdownEl.innerHTML = '<p class="text-center text-xs text-text-secondary">Belum ada data pengeluaran untuk dianalisis.</p>';
+            } else {
+                breakdownEl.innerHTML = labels.map((cat, idx) => {
+                    const pct = totalExp ? Math.round((values[idx] / totalExp) * 100) : 0;
+                    return `
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-semibold">${cat} <span class="text-xs text-text-secondary">(${pct}%)</span></span>
+              <span class="font-semibold text-expense-text tabular-nums">${formatRp(values[idx])}</span>
+            </div>
+          `;
+                }).join('');
+            }
+
+            const ctx = document.getElementById('categoryChart');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.length ? labels : ['Kosong'],
+                    datasets: [{
+                        data: values.length ? values : [1],
+                        backgroundColor: values.length ? ['#0F172A', '#EF4444', '#F59E0B', '#3B82F6', '#8B5CF6', '#10B981'] : ['#E2E8F0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, cutout: '68%' }
+            });
+        }
+
+        function switchTab(tab) {
+            ['viewHome', 'viewStats', 'viewSettings'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.remove('flex');
+            });
+            ['navHome', 'navStats', 'navSettings'].forEach(id => {
+                document.getElementById(id).classList.remove('text-primary');
+                document.getElementById(id).classList.add('text-text-muted');
+            });
+
+            const map = {
+                home: ['viewHome', 'navHome'],
+                stats: ['viewStats', 'navStats'],
+                settings: ['viewSettings', 'navSettings']
+            };
+            document.getElementById(map[tab][0]).classList.remove('hidden');
+            document.getElementById(map[tab][0]).classList.add('flex');
+            document.getElementById(map[tab][1]).classList.add('text-primary');
+            document.getElementById(map[tab][1]).classList.remove('text-text-muted');
+        }
+
+        function setTxType(type) {
+            currentType = type;
+            const expBtn = document.getElementById('tabExpense');
+            const incBtn = document.getElementById('tabIncome');
+            if (type === 'expense') {
+                expBtn.className = 'py-2 rounded-md text-xs font-semibold bg-expense-container text-expense-text';
+                incBtn.className = 'py-2 rounded-md text-xs font-semibold text-text-secondary';
+            } else {
+                incBtn.className = 'py-2 rounded-md text-xs font-semibold bg-income-container text-income-text';
+                expBtn.className = 'py-2 rounded-md text-xs font-semibold text-text-secondary';
+            }
+        }
+
+        function openModal(type = 'expense') {
+            setTxType(type);
+            document.getElementById('txModal').classList.remove('hidden');
+            document.getElementById('txModal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('txModal').classList.add('hidden');
+            document.getElementById('txModal').classList.remove('flex');
+        }
+
+        async function saveTransaction() {
+            const amount = Number(document.getElementById('txAmount').value);
+            if (!amount || amount <= 0) return alert('Masukkan nominal yang valid.');
+
+            const tx = {
+                id: Date.now().toString(),
+                tanggal: document.getElementById('txDate').value || todayStr,
+                tipe: currentType,
+                kategori: document.getElementById('txCategory').value,
+                dompet: document.getElementById('txWallet').value,
+                keterangan: document.getElementById('txNote').value.trim() || document.getElementById('txCategory').value,
+                nominal: amount
+            };
+
+            transactions.unshift(tx);
+            localStorage.setItem(TX_KEY, JSON.stringify(transactions));
+            renderApp();
+            closeModal();
+            document.getElementById('txAmount').value = '';
+            document.getElementById('txNote').value = '';
+
+            if (settings.scriptUrl) {
+                document.getElementById('syncLabel').textContent = 'Saving...';
+                try {
+                    await fetch(settings.scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'add', ...tx })
+                    });
+                    const now = new Date();
+                    const tgl = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                    const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    settings.lastSynced = `${tgl}, ${jam} WIB`;
+                    saveSettingsStorage();
+                    document.getElementById('syncLabel').textContent = 'Synced';
+                } catch (e) {
+                    document.getElementById('syncLabel').textContent = 'Local';
+                }
+            }
+        }
+
+        async function deleteTransaction(id) {
+            if (!confirm('Hapus transaksi ini?')) return;
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem(TX_KEY, JSON.stringify(transactions));
+            renderApp();
+
+            if (settings.scriptUrl) {
+                try {
+                    await fetch(settings.scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'delete', id })
+                    });
+                } catch (e) { }
+            }
+        }
+
+        async function syncWithSheets() {
+            if (!settings.scriptUrl) {
+                switchTab('settings');
+                return alert('Masukkan URL Web App Google Apps Script di tab Sheets terlebih dahulu.');
+            }
+            const label = document.getElementById('syncLabel');
+            label.textContent = 'Syncing...';
+            try {
+                const res = await fetch(settings.scriptUrl);
+                const json = await res.json();
+                if (json.status === 'ok' && Array.isArray(json.data)) {
+                    transactions = json.data;
+                    localStorage.setItem(TX_KEY, JSON.stringify(transactions));
+                }
+                const now = new Date();
+                const tgl = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                settings.lastSynced = `${tgl}, ${jam} WIB`;
+                saveSettingsStorage();
+                renderApp();
+                label.textContent = 'Synced';
+            } catch (e) {
+                label.textContent = 'Error Sync';
+            }
+        }
+
+        function saveSettings() {
+            settings.userName = document.getElementById('userNameInput').value.trim() || 'Budi';
+            settings.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
+            settings.sheetUrl = document.getElementById('sheetUrlInput').value.trim();
+            saveSettingsStorage();
+            renderApp();
+            switchTab('home');
+            if (settings.scriptUrl) syncWithSheets();
+        }
+
+        function openSheetLink() {
+            if (settings.sheetUrl) {
+                window.open(settings.sheetUrl, '_blank');
+            } else {
+                switchTab('settings');
+            }
+        }
+
+        renderApp();
+    </script>
+</body>
+
+</html>
