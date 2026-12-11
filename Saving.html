@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DompetKu — Tabungan &amp; Target</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#0F172A',
+                        'on-primary': '#FFFFFF',
+                        'primary-soft': '#3F465C',
+                        'surface': '#F8FAFC',
+                        'on-surface': '#0F172A',
+                        'surface-card': '#FFFFFF',
+                        'surface-muted': '#EFF1F3',
+                        'outline': '#C4C7C9',
+                        'outline-subtle': '#E0E3E5',
+                        'text-secondary': '#444749',
+                        'text-muted': '#5C5F61',
+                        'income': '#10B981',
+                        'income-container': '#BEFFDB',
+                        'on-income-container': '#005236',
+                        'income-text': '#006C49',
+                        'expense': '#EF4444',
+                        'expense-container': '#FFEDEB',
+                        'on-expense-container': '#B91A24',
+                        'expense-text': '#B91A24',
+                        'sheets-green': '#0F9D58',
+                        'sheets-container': '#C3FFD0',
+                        'on-sheets-container': '#00522B',
+                        'sheets-text': '#00522B',
+                        'category-amber': '#F59E0B',
+                        'category-amber-bg': '#FEF3C7',
+                        'category-blue': '#3B82F6',
+                        'category-blue-bg': '#DBEAFE',
+                    },
+                    borderRadius: {
+                        'sm': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    fontFamily: {
+                        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet" />
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            overflow: hidden;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen">
+    <div class="max-w-md mx-auto min-h-screen bg-surface flex flex-col relative pb-24">
+
+        <!-- Header -->
+        <header class="px-5 pt-6 pb-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <a href="index.html" aria-label="Kembali ke Home"
+                    class="w-9 h-9 rounded-full bg-surface-card border border-outline-subtle flex items-center justify-center text-on-surface hover:bg-surface-muted transition">
+                    <span class="material-symbols-outlined text-lg">arrow_back</span>
+                </a>
+                <h1 class="font-headline text-xl font-bold text-on-surface">Tabungan</h1>
+            </div>
+
+            <button type="button" onclick="openCreateGoalModal()"
+                class="inline-flex items-center gap-1 px-3.5 py-2 rounded-md bg-primary text-on-primary font-label text-xs font-semibold hover:bg-primary-soft transition">
+                <span class="material-symbols-outlined text-base">add</span>
+                <span>Target Baru</span>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="px-5 flex flex-col gap-5 flex-1">
+
+            <!-- Total Tabungan Hero Card -->
+            <section>
+                <article
+                    class="bg-primary text-on-primary rounded-lg p-5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-slate-300">Total Tabungan Terkumpul</span>
+                            <p id="totalSavedDisplay"
+                                class="font-display text-3xl font-bold text-on-primary tabular-nums mt-1">Rp 0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-md bg-primary-soft flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl text-income">savings</span>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-surface-card text-on-surface rounded-md p-3 flex items-center justify-between text-xs">
+                        <span class="text-text-secondary font-medium">Total Target Semua Pos</span>
+                        <span id="totalTargetDisplay" class="font-bold text-on-surface tabular-nums">Rp 0</span>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Daftar Target Tabungan -->
+            <section id="goalsContainer" class="flex flex-col gap-3"></section>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav
+            class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-surface-card border-t border-outline-subtle px-4 py-2 z-30">
+            <div class="grid grid-cols-4 items-center">
+                <a href="index.html"
+                    class="flex flex-col items-center gap-1 py-1 text-text-muted hover:text-primary transition">
+                    <span class="material-symbols-outlined text-xl">home</span>
+                    <span class="font-label text-xs font-semibold">Home</span>
+                </a>
+                <a href="AnalyticsReports.html"
+                    class="flex flex-col items-center gap-1 py-1 text-text-muted hover:text-primary transition">
+                    <span class="material-symbols-outlined text-xl">bar_chart</span>
+                    <span class="font-label text-xs font-semibold">Statistik</span>
+                </a>
+                <a href="Savings.html" aria-current="page" class="flex flex-col items-center gap-1 py-1 text-primary">
+                    <span class="material-symbols-outlined text-xl"
+                        style="font-variation-settings: 'FILL' 1;">savings</span>
+                    <span class="font-label text-xs font-semibold">Tabungan</span>
+                </a>
+                <a href="SheetsSettings.html"
+                    class="flex flex-col items-center gap-1 py-1 text-text-muted hover:text-primary transition">
+                    <span class="material-symbols-outlined text-xl">settings</span>
+                    <span class="font-label text-xs font-semibold">Sheets</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Modal Buat Target Tabungan -->
+    <div id="createGoalModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-surface-card w-full max-w-md rounded-lg p-5 flex flex-col gap-4 border border-outline-subtle">
+            <div class="flex items-center justify-between">
+                <h2 class="font-title text-lg font-bold">Buat Target Tabungan</h2>
+                <button type="button" onclick="closeCreateGoalModal()" class="text-text-muted hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <div>
+                    <label class="text-xs font-semibold text-text-secondary">Nama Target</label>
+                    <input id="goalName" type="text" placeholder="Contoh: Dana Darurat / HP Baru"
+                        class="mt-1 w-full rounded-md border-outline text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Target Nominal (Rp)</label>
+                        <input id="goalTarget" type="number" placeholder="5000000"
+                            class="mt-1 w-full rounded-md border-outline text-sm tabular-nums" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-text-secondary">Saldo Awal (Rp)</label>
+                        <input id="goalInitial" type="number" placeholder="0"
+                            class="mt-1 w-full rounded-md border-outline text-sm tabular-nums" />
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-text-secondary">Target Tanggal (Opsional)</label>
+                    <input id="goalDate" type="date" class="mt-1 w-full rounded-md border-outline text-sm" />
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-text-secondary">Catatan</label>
+                    <input id="goalNote" type="text" placeholder="Contoh: Disisihkan tiap gajian"
+                        class="mt-1 w-full rounded-md border-outline text-sm" />
+                </div>
+            </div>
+
+            <button type="button" onclick="createGoal()"
+                class="w-full py-2.5 rounded-md bg-primary text-on-primary font-semibold text-sm hover:bg-primary-soft transition">
+                Simpan Target
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Setor / Tarik Tabungan -->
+    <div id="adjustModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-surface-card w-full max-w-md rounded-lg p-5 flex flex-col gap-4 border border-outline-subtle">
+            <div class="flex items-center justify-between">
+                <h2 id="adjustTitle" class="font-title text-lg font-bold">Setor Tabungan</h2>
+                <button type="button" onclick="closeAdjustModal()" class="text-text-muted hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div>
+                <label class="text-xs font-semibold text-text-secondary">Nominal (Rp)</label>
+                <input id="adjustAmount" type="number" placeholder="100000"
+                    class="mt-1 w-full rounded-md border-outline text-sm font-semibold tabular-nums" />
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
+                <input id="recordAsTx" type="checkbox" checked
+                    class="rounded border-outline text-primary focus:ring-primary" />
+                <span>Catat juga ke riwayat transaksi (Pengeluaran saat setor / Pemasukan saat tarik)</span>
+            </label>
+
+            <button type="button" onclick="confirmAdjust()"
+                class="w-full py-2.5 rounded-md bg-sheets-green text-white font-semibold text-sm hover:opacity-95 transition">
+                Konfirmasi
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const SAVINGS_KEY = 'dompetku_savings_v1';
+        const TX_KEY = 'dompetku_web_tx_v1';
+        const SETTINGS_KEY = 'dompetku_sheets_settings_v1';
+
+        const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        let goals = JSON.parse(localStorage.getItem(SAVINGS_KEY) || 'null') || [
+            { id: 's-1', nama: 'Dana Darurat', target: 10000000, terkumpul: 3500000, tenggat: '2027-06-30', catatan: 'Tabungan cadangan bulanan' },
+            { id: 's-2', nama: 'Upgrade Perangkat', target: 4000000, terkumpul: 1200000, tenggat: '2027-03-15', catatan: 'Keperluan kerja & proyek' }
+        ];
+
+        let activeGoalId = null;
+        let adjustMode = 'deposit'; // 'deposit' | 'withdraw'
+
+        const formatRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+        function saveGoalsLocal() {
+            localStorage.setItem(SAVINGS_KEY, JSON.stringify(goals));
+        }
+
+        async function syncGoalToSheets(action, payload) {
+            if (!settings.scriptUrl || settings.autoSync === false) return;
+            try {
+                await fetch(settings.scriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action, ...payload })
+                });
+            } catch (err) {
+                console.error('Sync tabungan gagal:', err);
+            }
+        }
+
+        function renderGoals() {
+            const totalSaved = goals.reduce((a, b) => a + Number(b.terkumpul || 0), 0);
+            const totalTarget = goals.reduce((a, b) => a + Number(b.target || 0), 0);
+
+            document.getElementById('totalSavedDisplay').textContent = formatRp(totalSaved);
+            document.getElementById('totalTargetDisplay').textContent = formatRp(totalTarget);
+
+            const container = document.getElementById('goalsContainer');
+            if (!goals.length) {
+                container.innerHTML = '<div class="bg-surface-card rounded-lg border border-outline-subtle p-6 text-center text-sm text-text-secondary">Belum ada target tabungan. Klik <b>Target Baru</b> untuk memulai.</div>';
+                return;
+            }
+
+            container.innerHTML = goals.map(g => {
+                const target = Math.max(1, Number(g.target) || 1);
+                const saved = Number(g.terkumpul) || 0;
+                const pct = Math.min(100, Math.round((saved / target) * 100));
+                return `
+          <article class="bg-surface-card rounded-lg border border-outline-subtle shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-title text-base font-bold text-on-surface">${g.nama}</h3>
+                <p class="text-xs text-text-secondary">${g.catatan || 'Target tabungan pribadi'}${g.tenggat ? ' • Target: ' + g.tenggat : ''}</p>
+              </div>
+              <button type="button" onclick="deleteGoal('${g.id}')" title="Hapus target" class="text-slate-300 hover:text-expense-text">
+                <span class="material-symbols-outlined text-base">delete</span>
+              </button>
+            </div>
+
+            <div class="flex items-baseline justify-between text-xs tabular-nums">
+              <span class="font-bold text-income-text text-sm">${formatRp(saved)}</span>
+              <span class="text-text-secondary">dari ${formatRp(target)} (${pct}%)</span>
+            </div>
+
+            <div class="w-full h-2.5 rounded-full bg-surface-muted overflow-hidden">
+              <div class="h-full bg-income rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="openAdjustModal('${g.id}', 'deposit')" class="py-2 rounded-md bg-income-container text-on-income-container font-label text-xs font-semibold hover:opacity-90 transition">
+                + Setor Dana
+              </button>
+              <button type="button" onclick="openAdjustModal('${g.id}', 'withdraw')" class="py-2 rounded-md bg-surface-muted text-on-surface font-label text-xs font-semibold hover:bg-outline-subtle transition">
+                - Tarik Dana
+              </button>
+            </div>
+          </article>
+        `;
+            }).join('');
+        }
+
+        function openCreateGoalModal() {
+            document.getElementById('createGoalModal').classList.remove('hidden');
+            document.getElementById('createGoalModal').classList.add('flex');
+        }
+
+        function closeCreateGoalModal() {
+            document.getElementById('createGoalModal').classList.add('hidden');
+            document.getElementById('createGoalModal').classList.remove('flex');
+        }
+
+        async function createGoal() {
+            const nama = document.getElementById('goalName').value.trim();
+            const target = Number(document.getElementById('goalTarget').value);
+            const terkumpul = Number(document.getElementById('goalInitial').value) || 0;
+            const tenggat = document.getElementById('goalDate').value;
+            const catatan = document.getElementById('goalNote').value.trim();
+
+            if (!nama || target <= 0) {
+                alert('Isi nama target dan nominal target yang valid.');
+                return;
+            }
+
+            const newGoal = { id: 's-' + Date.now(), nama, target, terkumpul, tenggat, catatan };
+            goals.unshift(newGoal);
+            saveGoalsLocal();
+            renderGoals();
+            closeCreateGoalModal();
+
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalTarget').value = '';
+            document.getElementById('goalInitial').value = '';
+            document.getElementById('goalNote').value = '';
+
+            await syncGoalToSheets('upsert_saving', { saving: newGoal });
+        }
+
+        function openAdjustModal(id, mode) {
+            activeGoalId = id;
+            adjustMode = mode;
+            document.getElementById('adjustTitle').textContent = mode === 'deposit' ? 'Setor ke Tabungan' : 'Tarik dari Tabungan';
+            document.getElementById('adjustAmount').value = '';
+            document.getElementById('adjustModal').classList.remove('hidden');
+            document.getElementById('adjustModal').classList.add('flex');
+        }
+
+        function closeAdjustModal() {
+            document.getElementById('adjustModal').classList.add('hidden');
+            document.getElementById('adjustModal').classList.remove('flex');
+        }
+
+        async function confirmAdjust() {
+            const amount = Number(document.getElementById('adjustAmount').value);
+            if (!amount || amount <= 0) {
+                alert('Masukkan nominal yang valid.');
+                return;
+            }
+
+            const goal = goals.find(g => g.id === activeGoalId);
+            if (!goal) return;
+
+            if (adjustMode === 'deposit') {
+                goal.terkumpul = Number(goal.terkumpul || 0) + amount;
+            } else {
+                if (amount > Number(goal.terkumpul || 0)) {
+                    alert('Nominal penarikan melebihi saldo tabungan.');
+                    return;
+                }
+                goal.terkumpul = Number(goal.terkumpul || 0) - amount;
+            }
+
+            saveGoalsLocal();
+            renderGoals();
+            closeAdjustModal();
+
+            if (document.getElementById('recordAsTx').checked) {
+                const tx = {
+                    id: Date.now().toString(),
+                    tanggal: new Date().toISOString().slice(0, 10),
+                    tipe: adjustMode === 'deposit' ? 'expense' : 'income',
+                    kategori: 'Tabungan',
+                    dompet: 'Tabungan',
+                    keterangan: `${adjustMode === 'deposit' ? 'Setor' : 'Tarik'} Tabungan: ${goal.nama}`,
+                    nominal: amount
+                };
+                const txList = JSON.parse(localStorage.getItem(TX_KEY) || '[]');
+                txList.unshift(tx);
+                localStorage.setItem(TX_KEY, JSON.stringify(txList));
+                await syncGoalToSheets('add', tx);
+            }
+
+            await syncGoalToSheets('upsert_saving', { saving: goal });
+        }
+
+        async function deleteGoal(id) {
+            if (!confirm('Hapus target tabungan ini?')) return;
+            goals = goals.filter(g => g.id !== id);
+            saveGoalsLocal();
+            renderGoals();
+            await syncGoalToSheets('delete_saving', { id });
+        }
+
+        renderGoals();
+    </script>
+</body>
+
+</html>
