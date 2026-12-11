@@ -651,7 +651,7 @@
   </div>
 
   <!-- ==========================================================
-       MODAL ATUR ANGGARAN
+       MODAL ATUR ANGGARAN (DENGAN TAMBAH & HAPUS KATEGORI)
   ========================================================== -->
   <div id="budgetModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-surface-card w-full max-w-md rounded-lg p-5 flex flex-col gap-4 border border-outline-subtle">
@@ -661,7 +661,19 @@
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
-      <div id="budgetInputs" class="flex flex-col gap-3 max-h-72 overflow-y-auto"></div>
+
+      <div class="bg-surface p-3 rounded-md border border-outline-subtle flex flex-col gap-2">
+        <span class="text-xs font-semibold text-on-surface">Tambah Kategori Batas Anggaran</span>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="newBudgetCategoryName" type="text" placeholder="Nama kategori (misal: Kesehatan)" class="flex-1 rounded-md border-outline text-sm bg-surface-card" />
+          <input id="newBudgetCategoryAmount" type="number" placeholder="Batas (Rp)" class="w-full sm:w-32 rounded-md border-outline text-sm tabular-nums bg-surface-card" />
+          <button type="button" onclick="addNewBudgetCategory()" class="px-3.5 py-2 rounded-md bg-sheets-green text-white font-semibold text-xs hover:opacity-95 shrink-0">
+            + Tambah
+          </button>
+        </div>
+      </div>
+
+      <div id="budgetInputs" class="flex flex-col gap-3 max-h-64 overflow-y-auto pr-1"></div>
       <button type="button" onclick="saveBudgets()" class="w-full py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-soft transition">
         Simpan Anggaran
       </button>
@@ -997,10 +1009,10 @@
         `;
       }).join('');
 
-      // Top Categories & Budget Progress
+      // Top Categories & Budget Progress (menampilkan semua kategori anggaran aktif)
       const topList = document.getElementById('topCategoriesList');
-      const catKeys = Object.keys({ ...defaultBudgets, ...budgets }).slice(0, 4);
-      topList.innerHTML = catKeys.map(cat => {
+      const catKeys = Object.keys(budgets);
+      topList.innerHTML = catKeys.length ? catKeys.map(cat => {
         const meta = CATEGORY_META[cat] || CATEGORY_META['Lainnya'];
         const spent = catTotals[cat] || 0;
         const limit = Number(budgets[cat] || 1000000);
@@ -1025,7 +1037,7 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `<div class="text-xs text-text-secondary text-center py-2">Belum ada batas anggaran. Klik <b>Atur Anggaran</b> untuk menambah kategori.</div>`;
     }
 
     function renderSavings() {
@@ -1533,15 +1545,72 @@
       renderAll();
     }
 
-    function openBudgetModal() {
+    function renderBudgetInputsList() {
       const wrap = document.getElementById('budgetInputs');
-      const keys = Object.keys({ ...defaultBudgets, ...budgets });
+      const keys = Object.keys(budgets);
+      if (!keys.length) {
+        wrap.innerHTML = `<div class="text-xs text-text-secondary text-center py-3">Belum ada kategori anggaran. Tambahkan kategori baru di atas.</div>`;
+        return;
+      }
       wrap.innerHTML = keys.map(cat => `
-        <div>
-          <label class="text-xs font-semibold text-text-secondary">${cat} (Rp)</label>
-          <input data-budget-cat="${cat}" type="number" value="${budgets[cat] || 0}" class="mt-1 w-full rounded-md border-outline text-sm tabular-nums" />
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label class="text-xs font-semibold text-text-secondary">${cat} (Rp)</label>
+            <input data-budget-cat="${cat}" type="number" value="${budgets[cat] || 0}" class="mt-1 w-full rounded-md border-outline text-sm tabular-nums" />
+          </div>
+          <button type="button" onclick="removeBudgetCategory('${cat.replace(/'/g, "\'")}')" title="Hapus kategori" class="p-2.5 rounded-md border border-outline-subtle text-expense-text hover:bg-expense-container/50 transition">
+            <span class="material-symbols-outlined text-base">delete</span>
+          </button>
         </div>
       `).join('');
+    }
+
+    function addNewBudgetCategory() {
+      const nameInput = document.getElementById('newBudgetCategoryName');
+      const amtInput = document.getElementById('newBudgetCategoryAmount');
+      const catName = nameInput.value.trim();
+      const amount = Number(amtInput.value) || 0;
+
+      if (!catName) {
+        showToast('Masukkan nama kategori batas anggaran terlebih dahulu');
+        nameInput.focus();
+        return;
+      }
+
+      document.querySelectorAll('[data-budget-cat]').forEach(inp => {
+        budgets[inp.getAttribute('data-budget-cat')] = Number(inp.value) || 0;
+      });
+
+      budgets[catName] = amount;
+
+      if (!settings.categories.includes(catName)) {
+        settings.categories.push(catName);
+      }
+
+      nameInput.value = '';
+      amtInput.value = '';
+      persistAll();
+      renderBudgetInputsList();
+      renderAll();
+      showToast(`Kategori "${catName}" ditambahkan ke batas anggaran`);
+    }
+
+    function removeBudgetCategory(catName) {
+      document.querySelectorAll('[data-budget-cat]').forEach(inp => {
+        const key = inp.getAttribute('data-budget-cat');
+        if (key !== catName) budgets[key] = Number(inp.value) || 0;
+      });
+      delete budgets[catName];
+      persistAll();
+      renderBudgetInputsList();
+      renderAll();
+      showToast(`Kategori "${catName}" dihapus dari anggaran`);
+    }
+
+    function openBudgetModal() {
+      document.getElementById('newBudgetCategoryName').value = '';
+      document.getElementById('newBudgetCategoryAmount').value = '';
+      renderBudgetInputsList();
       document.getElementById('budgetModal').classList.remove('hidden');
       document.getElementById('budgetModal').classList.add('flex');
     }
@@ -1552,9 +1621,11 @@
     }
 
     function saveBudgets() {
+      const updated = {};
       document.querySelectorAll('[data-budget-cat]').forEach(inp => {
-        budgets[inp.getAttribute('data-budget-cat')] = Number(inp.value) || 0;
+        updated[inp.getAttribute('data-budget-cat')] = Number(inp.value) || 0;
       });
+      budgets = updated;
       persistAll();
       closeBudgetModal();
       renderAll();
